@@ -1,0 +1,16 @@
+# EPUB gốc / file tải lên / truyện đã xoá (nặng, chỉ cần khi convert lại)
+_goc/
+
+# Python
+__pycache__/
+*.pyc
+
+# Cài đặt cục bộ của Claude Code / editor
+.claude/settings.local.json
+.vscode/
+.idea/
+
+# Rác hệ điều hành
+Thumbs.db
+desktop.ini
+.DS_Store
