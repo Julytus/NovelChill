@@ -288,6 +288,7 @@
   'use strict';
   var L = window.LIBRARY || [];
   var SERVER = false, ONLINE = false, LAN = [];
+  var WEB = /^https?:$/.test(location.protocol), PINGED = !WEB;   // WEB: mở qua http(s) — server cục bộ hoặc web tĩnh (Vercel…)
   var state = { tab: 'all', sort: 'recent' };
   try { state.sort = localStorage.getItem('library-sort') || 'recent'; state.tab = localStorage.getItem('library-tab') || 'all'; } catch (e) {}
   if (state.sort === 'recent' || ['recent','title','added','progress','size'].indexOf(state.sort) < 0) state.sort = 'recent';
@@ -469,11 +470,13 @@
     });
   }
   function setMode() {
-    document.body.classList.toggle('remote', ONLINE && !SERVER);
+    document.body.classList.toggle('remote', WEB && !SERVER);   // không có server ghi được → ẩn nút thêm truyện
     var total = L.reduce(function (s, b) { return s + b.chapters; }, 0);
     $('#mode').innerHTML = '<span class="dot' + (SERVER ? ' on' : '') + '"></span>' + L.length + ' truyện · ' + num(total) + ' chương · ' +
       (SERVER ? 'Đang chạy qua server cục bộ — thêm / sửa / xoá được'
-        : ONLINE ? 'Đang đọc qua wifi — chỉ đọc' : 'Chế độ chỉ đọc (mở file trực tiếp)') +
+        : ONLINE ? 'Đang đọc qua wifi — chỉ đọc'
+        : !PINGED ? 'Đang kết nối…'
+        : WEB ? 'Bản web — chỉ đọc' : 'Chế độ chỉ đọc (mở file trực tiếp)') +
       (LAN.length ? '<br>📱 Đọc trên điện thoại cùng wifi: <a href="' + esc(LAN[0]) + '"><b>' + esc(LAN[0]) + '</b></a>' +
         (LAN.length > 1 ? ' <span title="Nếu địa chỉ trên không vào được">(hoặc thử: ' + LAN.slice(1).map(esc).join(', ') + ')</span>' : '') : '');
   }
@@ -487,6 +490,7 @@
     if (!d.open) d.showModal();
   }
   function openAdd() {
+    if (!SERVER && WEB) return toast('Bản web chỉ đọc — thêm truyện trên máy (Mở thư viện.bat) rồi đẩy lên GitHub.');
     if (!SERVER) {
       addDlg('<p style="margin-top:0">Trang đang được mở trực tiếp từ ổ đĩa nên không thể ghi file. Để thêm truyện từ giao diện:</p>' +
         '<ol class="steps"><li>Đóng trang này.</li><li>Bấm đúp file <code>Mở thư viện.bat</code> trong thư mục <code>' + esc(decodeURIComponent(location.pathname).replace(/^\//, '').replace(/\/index\.html$/, '').replace(/\//g, '\\')) + '</code>.</li>' +
@@ -652,7 +656,7 @@
 
   setMode(); render();
   if (/^https?:$/.test(location.protocol)) {
-    fetch('/api/ping').then(function (r) { return r.ok && r.json(); }).then(function (j) { if (j && j.ok) { ONLINE = true; SERVER = j.edit !== false; LAN = j.lan || []; setMode(); } }).catch(function () {});
+    fetch('/api/ping').then(function (r) { return r.ok && r.json(); }).then(function (j) { PINGED = true; if (j && j.ok) { ONLINE = true; SERVER = j.edit !== false; LAN = j.lan || []; } setMode(); }).catch(function () { PINGED = true; setMode(); });
   }
 })();
 </script>

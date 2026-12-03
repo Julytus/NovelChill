@@ -1,0 +1,8 @@
+# Vercel chỉ cần phần đọc: index.html + truyen/. Công cụ, ảnh README và tài liệu không đưa lên web.
+_tools
+_goc
+docs
+*.md
+*.bat
+.gitattributes
+.gitignore

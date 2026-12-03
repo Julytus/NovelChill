@@ -18,7 +18,10 @@ Lệnh:
       Quét truyen/*/data/meta.json, ghi lại truyen/library.js cho trang thư viện (index.html gốc).
 """
 import argparse
+import base64
 import bisect
+import glob
+import gzip
 import hashlib
 import html
 import json
@@ -522,6 +525,37 @@ def convert(a):
         plan['cleanup']()
 
 
+P_TEXT_RE = re.compile(r'<p class="block_2"[^>]*>(.*?)</p>', re.S)
+
+
+def write_text_index(book_dir):
+    """Chỉ mục tìm kiếm tĩnh cho ô "Nội dung truyện" khi không có server (web tĩnh / mở file trực tiếp):
+    data/text/<quyển>.js = NCText(quyển, "base64(gzip(JSON [[chương, văn bản], …]))").
+    Nạp bằng <script> nên chạy cả trên file://; gzip cố định mtime=0 để file không đổi nếu nội dung không đổi."""
+    data = os.path.join(book_dir, 'data')
+    out = os.path.join(data, 'text')
+    vols = {}
+    for f in glob.glob(os.path.join(data, '*', 'Chapter_*.html')):
+        v = os.path.basename(os.path.dirname(f))
+        if not v.isdigit():
+            continue
+        n = int(re.search(r'(\d+)\.html$', f).group(1))
+        src = open(f, encoding='utf-8').read()
+        text = '\n'.join(nfc(html.unescape(re.sub(r'<[^>]+>', '', x))).strip() for x in P_TEXT_RE.findall(src))
+        vols.setdefault(int(v), []).append([n, text])
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    size = 0
+    for v, chs in vols.items():
+        chs.sort()
+        raw = json.dumps(chs, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        b64 = base64.b64encode(gzip.compress(raw, 9, mtime=0)).decode('ascii')
+        with open(os.path.join(out, '%d.js' % v), 'w', encoding='ascii', newline='\n') as fh:
+            fh.write('NCText(%d,"%s");' % (v, b64))
+        size += len(b64)
+    return size
+
+
 def render(book_dir):
     data = os.path.join(book_dir, 'data')
     m = json.load(open(os.path.join(data, 'meta.json'), encoding='utf-8'))
@@ -552,7 +586,8 @@ def render(book_dir):
     m['vols'] = len(toc['vols'])
     with open(os.path.join(data, 'meta.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(m, f, ensure_ascii=False, indent=2)
-    print('render:', os.path.basename(book_dir), '·', n, 'chương')
+    kb = write_text_index(book_dir) // 1024
+    print('render:', os.path.basename(book_dir), '·', n, 'chương · chỉ mục tìm kiếm %d KB' % kb)
 
 
 def books():

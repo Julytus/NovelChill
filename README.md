@@ -62,8 +62,16 @@ python3 _tools/serve.py --lan
 
 Điện thoại chỉ được đọc. Thêm / sửa / xoá truyện chỉ làm được trên chính máy tính chạy server.
 
+### Đưa lên web (Vercel / GitHub Pages)
+Repo đã có sẵn `vercel.json` và `.vercelignore` (không đưa `_tools`, `docs`, file `.md` lên web), và không cần bước build.
+Vào [vercel.com](https://vercel.com) → **Add New → Project → Import** repo này → **Deploy**. Hoặc bật **GitHub Pages** cho nhánh `main`.
+
+Bản web **chỉ đọc**. Mọi thứ khác vẫn chạy: đọc liền mạch, cài đặt, đánh dấu, **tìm trong nội dung**
+(dùng chỉ mục tĩnh `data/text/` sinh sẵn khi render).
+Muốn thêm truyện: thêm trên máy (bằng `Mở thư viện.bat` hoặc dòng lệnh) → commit → push. Vercel tự cập nhật.
+
 ### Không chạy server
-Mở thẳng `index.html` vẫn đọc được bình thường. Khi đó không thêm truyện được, không tìm trong nội dung được, và đọc liền mạch
+Mở thẳng `index.html` vẫn đọc và tìm trong nội dung được bình thường. Khi đó không thêm truyện được, và đọc liền mạch
 chuyển thành "cuộn tiếp ở cuối trang để sang chương sau".
 
 ## Thêm truyện

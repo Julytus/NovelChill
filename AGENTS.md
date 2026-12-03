@@ -4,12 +4,19 @@ Thư viện đọc truyện offline gồm các trang HTML tĩnh. Mọi truyện 
 `_tools/build_book.py` từ EPUB.
 
 Hai cách mở:
-- **Chỉ đọc**: mở thẳng `index.html` (file://). Đọc, tìm tên chương, tiến độ, đánh dấu đều chạy. Không thêm/sửa/xoá,
-  không tìm trong nội dung; "đọc liền mạch" thành "cuộn tiếp ở cuối trang → sang chương sau" (file:// không cho fetch).
+- **Chỉ đọc**: mở thẳng `index.html` (file://). Đọc, tìm (tên chương + nội dung qua chỉ mục tĩnh), tiến độ, đánh dấu đều chạy.
+  Không thêm/sửa/xoá; "đọc liền mạch" thành "cuộn tiếp ở cuối trang → sang chương sau" (file:// không cho fetch).
 - **Đầy đủ**: bấm đúp `Mở thư viện.bat` → `_tools/serve.py --lan` → http://127.0.0.1:8765. Có nút **Thêm truyện**
   (kéo thả EPUB → xem báo cáo phân tích → sửa tên/tác giả/mã/thư mục → nhập), **Sửa thông tin**, **Xoá** (chuyển vào `_goc\_da_xoa`),
   tìm trong nội dung (`/api/search`), đọc liền mạch thật (fetch chương sau rồi nối vào trang).
   Điện thoại cùng wifi vào địa chỉ in ở console / chân trang thư viện — **chỉ đọc** (không thêm/sửa/xoá, không thấy `_tools`, `_goc`).
+- **Web tĩnh (Vercel / GitHub Pages)**: repo GitHub `Julytus/NovelChill`; Vercel Import repo, không build (`vercel.json`
+  framework null; `.vercelignore` bỏ `_tools`, `_goc`, `docs`, `*.md`, `*.bat`). Chỉ đọc: `/api/ping` 404 → thư viện ghi
+  "Bản web — chỉ đọc", ẩn nút thêm truyện. Thêm truyện = convert trên máy → commit → push → Vercel tự deploy.
+
+Tìm trong nội dung (mục lục truyện): có server → `/api/search`; không có → tự tìm trong trình duyệt bằng chỉ mục tĩnh
+`data/text/<quyển>.js` = `NCText(quyển, "base64(gzip(JSON [[chương, văn bản], …]))")`, nạp bằng `<script>` (chạy cả file://),
+giải nén bằng `DecompressionStream`. Chỉ mục được `render` sinh lại (`write_text_index`) — gzip `mtime=0` nên không đổi nếu nội dung không đổi.
 
 ## Tính năng trang đọc (templates/reader.js)
 
@@ -46,6 +53,7 @@ c:\Truyen\
          ├─ toc.js         window.TOC = {vols: [[chương_đầu, "tên quyển", "mô tả"], …], chs: ["tên chương", …]}
          ├─ reader.js, reader.css   SINH TỰ ĐỘNG từ templates
          ├─ cover.jpg
+         ├─ text\          SINH TỰ ĐỘNG khi render — chỉ mục tìm kiếm tĩnh (1 file .js mỗi quyển/phần)
          └─ 1\, 2\, …      Mỗi thư mục = 1 quyển/phần (theo thứ tự trong toc.vols)
             └─ Chapter_0001.html   Đánh số liên tục 1..N trên toàn truyện (không reset theo quyển)
 ```
