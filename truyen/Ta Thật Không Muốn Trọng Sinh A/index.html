@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ta Thật Không Muốn Trọng Sinh A</title>
+<link rel="stylesheet" href="data/reader.css">
+<script src="data/reader.js"></script>
+<script src="data/toc.js"></script>
+<style>
+  body { --w: 720px; padding-top: 48px !important; font-size: 17px; line-height: 1.5; }
+  .ui { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; gap: 20px; align-items: center; margin-bottom: 28px; }
+  header img { width: 96px; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.18); flex: none; }
+  header h1 { font-family: var(--font); font-size: 34px; line-height: 1.15; margin: 0 0 6px; font-weight: 600; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; }
+  .top { position: fixed; top: 12px; right: 12px; }
+  .back { position: fixed; top: 12px; left: 12px; }
+  .desc { color: var(--muted); font-family: var(--font); font-size: 15px; margin: -10px 0 22px; }
+  .desc.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+  .actions { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .primary {
+    display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 10px;
+    background: var(--fg); color: var(--bg); text-decoration: none; font-size: 15px; max-width: 100%;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+  input[type=search] {
+    width: 100%; height: 46px; padding: 0 14px; border-radius: 10px; font: inherit; font-size: 15px;
+    border: 1px solid var(--line); background: transparent; color: var(--fg); outline: none; margin-bottom: 18px;
+  }
+  input[type=search]:focus { border-color: var(--accent); }
+  details { border-top: 1px solid var(--line); }
+  details:last-of-type { border-bottom: 1px solid var(--line); }
+  summary { list-style: none; cursor: pointer; padding: 16px 4px; display: flex; gap: 12px; align-items: baseline; }
+  summary::-webkit-details-marker { display: none; }
+  summary b { font-family: var(--font); font-size: 19px; font-weight: 600; }
+  summary span { color: var(--muted); font-size: 13px; margin-left: auto; white-space: nowrap; }
+  .blurb { color: var(--muted); font-family: var(--font); font-style: italic; margin: -6px 4px 12px; font-size: 15px; }
+  ol { list-style: none; margin: 0 0 12px; padding: 0; }
+  li a {
+    display: flex; gap: 12px; padding: 8px 4px; border-radius: 6px; color: var(--fg); text-decoration: none; font-size: 15px;
+  }
+  li a:hover { background: var(--line); }
+  li a i { font-style: normal; color: var(--muted); min-width: 3.2em; font-variant-numeric: tabular-nums; }
+  li a.cur { color: var(--accent); }
+  li a.cur i { color: var(--accent); }
+  .empty { color: var(--muted); padding: 20px 4px; }
+  .smode { display: flex; gap: 6px; margin: -8px 0 18px; }
+  .smode button {
+    height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: transparent;
+    color: var(--muted); font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .smode button.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .stat { color: var(--muted); font-size: 13px; margin: 0 4px 10px; }
+  .hits li a, .marks li a { align-items: flex-start; }
+  .hits li a span, .marks li a span { min-width: 0; flex: 1; }
+  .hits small, .marks small {
+    display: block; color: var(--muted); font-family: var(--font); font-size: 14px; line-height: 1.5; margin-top: 3px;
+  }
+  .hits mark { background: color-mix(in srgb, var(--accent) 28%, transparent); color: inherit; border-radius: 3px; }
+  .hits em { font-style: normal; color: var(--accent); font-size: 13px; margin-left: 6px; }
+  .marks summary b::before { content: "🔖 "; }
+  .marks small { font-style: italic; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .marks .note { display: block; color: var(--fg); font-size: 14px; margin-top: 4px; white-space: pre-wrap; }
+  .marks .note::before { content: "✎ "; color: var(--accent); }
+  .marks li { display: flex; align-items: flex-start; }
+  .marks li a { flex: 1; min-width: 0; }
+  .marks .del { flex: none; margin-top: 4px; color: var(--muted); }
+  .bar2 { height: 3px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 0 4px 12px; }
+  .bar2 i { display: block; height: 100%; width: 30%; background: var(--accent); animation: slide 1s ease-in-out infinite alternate; }
+  @keyframes slide { from { margin-left: 0; } to { margin-left: 70%; } }
+  @media (max-width: 520px) { header h1 { font-size: 26px; } header img { width: 72px; } }
+</style>
+</head>
+<body class="ui">
+  <a class="rd-btn back" href="../../index.html" title="Thư viện (L)"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Thư viện</a>
+  <button class="rd-btn top" id="theme" title="Đổi sáng/tối (D)"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <header>
+    <img src="data/cover.png" alt="">
+    <div><h1>Ta Thật Không Muốn Trọng Sinh A</h1><p>Liễu Ngạn Hoa Hựu Minh · 1076 chương</p></div>
+  </header>
+  <p class="desc clamp" title="Bấm để mở rộng">TA THẬT KHÔNG MUỐN TRỌNG SINH A Tác giả: Liễu Ngạn Hoa Hựu Minh Thể loại: Đô Thị, Hài Hước, Hậu Cung, Trùng Sinh, Vô Sỉ .pro —★— Một người đàn ông đang là một triệu phú. Có công ty của riêng mình. Đang hưởng thụ cuộc sống của một doanh nhân thành đạt. Bỗng một sự cố làm cho hắn quay trở lại năm 18 tuổi. Nhưng cuộc sống của bạn nhiều người làm cả đời không được, hay chỉ trong giấc mơ của kẻ khác. Bạn sẽ nghĩ thế nào ức chế, khó có thể tiếp nhận được chuyện như vậy. Nhân vật chính của chúng ta cũng như vậy. Nhưng một người xa quê từ khi học đại học lập nghiệp từ hai bàn tay trắng cho dù có quay lại thì thế nào? Hắn cũng vượt qua thôi. Truyện không theo khuôn sao cũ. Trùng sinh không còn là sự vui mừng, không còn những vụ đầu tư chứng khoán hay dầu mỏ rất vô lý nữa. Mà bạn phải làm từ nhỏ, từ việc tay chân để kiếm từng đồng một sau đó mới thành công được. Nhưng đây là trọng sinh, thất bại nhân vật chính cũng đã gặp quá nhiều rồi, quay trở lại quá khứ sẽ giảm bớt nhiều khó khăn hơn. Còn những tiếc nuối tình yêu, tình cảm gia đình, hay những người con gái lướt qua hắn sẽ làm gì? À còn một điều nữa. Thằng nvc này có một suy nghĩ, làm khác với đời trước để tăng độ khó cho game( óc chó).</p>
+  <div class="actions" id="actions"></div>
+  <input type="search" id="q" placeholder="Tìm số chương hoặc tên chương…" autocomplete="off">
+  <div class="smode" id="smode"><button data-m="title" class="on">Tên chương</button><button data-m="text">Nội dung truyện</button></div>
+  <div id="marks"></div>
+  <div id="list"></div>
+
+<script>
+(function () {
+  var T = window.TOC, R = window.Reader, S = R.settings;
+  var VS = T.vols.map(function (v) { return v[0]; }).concat([T.chs.length + 1]);
+  function href(n) { return "data/" + R.href(n).slice(3); }
+  var last = null; try { last = JSON.parse(localStorage.getItem(R.lastKey) || 'null'); } catch (e) {}
+
+  var act = document.getElementById('actions');
+  if (last && last.ch) {
+    act.innerHTML = '<a class="primary" href="' + href(last.ch) + '"></a>';
+    act.firstChild.textContent = 'Đọc tiếp · ' + last.title;
+  } else {
+    act.innerHTML = '<a class="primary" href="' + href(1) + '">Bắt đầu đọc · Chương 1</a>';
+  }
+
+  function item(n) {
+    return '<li><a href="' + href(n) + '"' + (last && last.ch === n ? ' class="cur"' : '') + '><i>' + n + '</i>' +
+      esc(T.chs[n - 1]) + '</a></li>';
+  }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  var list = document.getElementById('list');
+  function renderVolumes() {
+    list.innerHTML = T.vols.map(function (v, i) {
+      return '<details data-i="' + i + '"><summary><b>' + esc(v[1]) + '</b><span>' + v[0] + '–' + (VS[i + 1] - 1) +
+        '</span></summary>' + (v[2] ? '<p class="blurb">' + esc(v[2]) + '</p>' : '') + '<ol></ol></details>';
+    }).join('');
+    list.querySelectorAll('details').forEach(function (d) {
+      d.addEventListener('toggle', function () {
+        var ol = d.querySelector('ol');
+        if (d.open && !ol.childNodes.length) {
+          var i = +d.dataset.i, h = '';
+          for (var n = VS[i]; n < VS[i + 1]; n++) h += item(n);
+          ol.innerHTML = h;
+        }
+      });
+    });
+    if (last && last.ch) {
+      for (var i = 0; i < T.vols.length; i++) if (last.ch < VS[i + 1]) { list.children[i].open = true; break; }
+    }
+  }
+
+  // ---- Đánh dấu & ghi chú ----
+  var marksBox = document.getElementById('marks');
+  function renderMarks() {
+    var ms = R.getMarks().sort(function (a, b) { return a.ch - b.ch || a.p - b.p; });
+    if (!ms.length) { marksBox.innerHTML = ''; return; }
+    var wasOpen = marksBox.querySelector('details') && marksBox.querySelector('details').open;
+    marksBox.innerHTML = '<details class="marks"' + (wasOpen ? ' open' : '') + '><summary><b>Đánh dấu &amp; ghi chú</b><span>' + ms.length +
+      '</span></summary><ol>' + ms.map(function (m) {
+        return '<li><a href="' + href(m.ch) + '#p' + m.p + '"><i>' + m.ch + '</i><span>' + esc(T.chs[m.ch - 1] || m.title || '') +
+          (m.q ? '<small>“' + esc(m.q) + '”</small>' : '') + (m.note ? '<span class="note">' + esc(m.note) + '</span>' : '') +
+          '</span></a><button class="rd-btn del" data-id="' + m.id + '" title="Xoá đánh dấu">✕</button></li>';
+      }).join('') + '</ol></details>';
+  }
+  marksBox.addEventListener('click', function (e) {
+    var b = e.target.closest('.del'); if (!b) return;
+    if (!confirm('Xoá đánh dấu này?')) return;
+    R.setMarks(R.getMarks().filter(function (m) { return m.id !== b.dataset.id; }));
+    renderMarks();
+  });
+
+  // ---- Tìm trong nội dung (cần server: Mở thư viện.bat) ----
+  var mode = 'title', qEl = document.getElementById('q'), seq = 0, debT;
+  var dirName = decodeURIComponent(location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '').split('/').pop());
+  document.getElementById('smode').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    mode = b.dataset.m;
+    this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    qEl.placeholder = mode === 'text' ? 'Tìm chữ trong toàn bộ truyện (vd tên nhân vật)…' : 'Tìm số chương hoặc tên chương…';
+    qEl.focus(); search();
+  });
+  // Có server (Mở thư viện.bat) → /api/search. Không có (web tĩnh Vercel/GitHub Pages, mở file trực tiếp) →
+  // tự tìm trong trình duyệt bằng chỉ mục data/text/<quyển>.js (gzip + base64, sinh khi render).
+  var useServer = null, TEXT = null, textLoad = null, pending = {};
+  function serverOK() {
+    if (useServer !== null) return Promise.resolve(useServer);
+    if (!/^https?:$/.test(location.protocol)) return Promise.resolve(useServer = false);
+    return fetch('/api/ping').then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return (useServer = !!(j && j.ok)); }).catch(function () { return (useServer = false); });
+  }
+  window.NCText = function (v, b64) { if (pending[v]) pending[v](b64); };
+  function gunzip(b64) {
+    var bin = atob(b64), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  }
+  function loadVol(v) {
+    return new Promise(function (ok, fail) {
+      var s = document.createElement('script');
+      pending[v] = function (b64) { delete pending[v]; ok(b64); };
+      s.onerror = function () { delete pending[v]; fail(new Error('missing')); };
+      s.onload = function () { s.remove(); };
+      s.src = 'data/text/' + v + '.js';
+      document.head.appendChild(s);
+    }).then(gunzip).then(JSON.parse);
+  }
+  function loadText(progress) {
+    if (TEXT) return Promise.resolve(TEXT);
+    if (textLoad) return textLoad;
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('old'));
+    var all = [], n = T.vols.length, done = 0;
+    textLoad = (function next(v) {
+      if (v > n) { TEXT = all; return Promise.resolve(all); }
+      return loadVol(v).then(function (arr) {
+        arr.forEach(function (c) { all.push({ n: c[0], text: c[1], low: c[1].toLowerCase(), fold: null }); });
+        progress(++done, n);
+        return next(v + 1);
+      });
+    })(1);
+    textLoad.catch(function () { textLoad = null; });
+    return textLoad;
+  }
+  function foldLow(low) {   // bỏ dấu nhưng giữ nguyên độ dài để vị trí khớp dùng chung với văn bản gốc
+    var f = low.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+    return f.length === low.length ? f : R.fold(low);
+  }
+  function localSearch(q) {
+    q = q.normalize('NFC');
+    var exact = R.hasAccent(q), needle = exact ? q.toLowerCase() : R.fold(q), L = needle.length;
+    var total = 0, nch = 0, out = [];
+    TEXT.forEach(function (c) {
+      var hay = exact ? c.low : (c.fold || (c.fold = foldLow(c.low)));
+      var i = hay.indexOf(needle); if (i < 0) return;
+      var k = 0, j = i; while (j >= 0) { k++; j = hay.indexOf(needle, j + L); }
+      total += k; nch++;
+      if (out.length >= 300) return;
+      var snips = [], t = c.text;
+      while (i >= 0 && snips.length < 2) {
+        var a = Math.max(0, i - 70), e = Math.min(t.length, i + L + 70);
+        snips.push([a > 0, t.slice(a, i).replace(/\n/g, ' '), t.slice(i, i + L), t.slice(i + L, e).replace(/\n/g, ' '), e < t.length]);
+        i = hay.indexOf(needle, i + L + 70);
+      }
+      out.push({ ch: c.n, title: T.chs[c.n - 1] || ('Chương ' + c.n), count: k, snippets: snips });
+    });
+    return { total: total, chapters: nch, results: out, truncated: nch > out.length, exact: exact };
+  }
+  function showResults(q, j) {
+    if (j.error) { list.innerHTML = '<p class="empty">' + esc(j.error) + '</p>'; return; }
+    if (!j.total) { list.innerHTML = '<p class="empty">Không thấy “' + esc(q) + '” trong truyện.</p>'; return; }
+    list.innerHTML = '<p class="stat">Thấy ' + j.total + ' lần trong ' + j.chapters + ' chương' +
+      (j.truncated ? ' (hiện ' + j.results.length + ' chương đầu)' : '') + (j.exact ? ' · phân biệt dấu' : ' · không phân biệt dấu') +
+      '</p><ol class="hits">' + j.results.map(function (r) {
+        return '<li><a href="' + href(r.ch) + '#q=' + encodeURIComponent(q) + '"><i>' + r.ch + '</i><span>' + esc(r.title) +
+          '<em>' + r.count + ' lần</em>' + r.snippets.map(function (s) {
+            return '<small>' + (s[0] ? '…' : '') + esc(s[1]) + '<mark>' + esc(s[2]) + '</mark>' + esc(s[3]) + (s[4] ? '…' : '') + '</small>';
+          }).join('') + '</span></a></li>';
+      }).join('') + '</ol>';
+  }
+  function textSearch(q) {
+    var my = ++seq;
+    if (q.length < 2) { list.innerHTML = '<p class="empty">Gõ ít nhất 2 ký tự.</p>'; return; }
+    list.innerHTML = '<p class="stat">Đang tìm…</p><div class="bar2"><i></i></div>';
+    serverOK().then(function (srv) {
+      if (my !== seq) return;
+      if (srv) {
+        return fetch('/api/search?dir=' + encodeURIComponent(dirName) + '&q=' + encodeURIComponent(q))
+          .then(function (r) { return r.json(); }).then(function (j) { if (my === seq) showResults(q, j); });
+      }
+      return loadText(function (d, n) {
+        if (my === seq) list.innerHTML = '<p class="stat">Đang tải dữ liệu tìm kiếm… ' + d + '/' + n +
+          '</p><div class="bar2"><i style="animation:none;width:' + Math.round(d / n * 100) + '%"></i></div>';
+      }).then(function () { if (my === seq) showResults(q, localSearch(q)); });
+    }).catch(function (e) {
+      if (my !== seq) return;
+      list.innerHTML = '<p class="empty">' + (e && e.message === 'old'
+        ? 'Trình duyệt quá cũ để tìm trong nội dung — hãy cập nhật trình duyệt.'
+        : e && e.message === 'missing'
+          ? 'Truyện này chưa có chỉ mục tìm kiếm (chạy <code>python _tools/build_book.py render</code>).'
+          : 'Không tìm được — thử tải lại trang.') + '</p>';
+    });
+  }
+
+  var norm = function (s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); };
+  var normed = null;
+  function search() {
+    var q = qEl.value.trim();
+    marksBox.style.display = q ? 'none' : '';
+    if (!q) { seq++; return renderVolumes(); }
+    if (mode === 'text') { clearTimeout(debT); debT = setTimeout(function () { textSearch(q); }, 350); return; }
+    var res = [];
+    if (/^\d+$/.test(q)) {
+      var n = +q; if (n >= 1 && n <= T.chs.length) res.push(n);
+    }
+    normed = normed || T.chs.map(norm);
+    var nq = norm(q);
+    for (var i = 0; i < normed.length && res.length < 200; i++) if (normed[i].indexOf(nq) >= 0 && res[0] !== i + 1) res.push(i + 1);
+    list.innerHTML = res.length ? '<ol>' + res.map(item).join('') + '</ol>' :
+      '<p class="empty">Không có tên chương nào khớp. Thử chuyển sang <b>Nội dung truyện</b> để tìm trong lời văn.</p>';
+  }
+  qEl.addEventListener('input', search);
+
+  document.getElementById('theme').addEventListener('click', function () { R.toggleTheme(); });
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'd' || e.key === 'D') && e.target.tagName !== 'INPUT') document.getElementById('theme').click();
+    if ((e.key === 'l' || e.key === 'L') && e.target.tagName !== 'INPUT') location.href = '../../index.html';
+    if (e.key === '/' && e.target.tagName !== 'INPUT') { e.preventDefault(); document.getElementById('q').focus(); }
+  });
+
+  var desc = document.querySelector('.desc');
+  if (desc) desc.addEventListener('click', function () { desc.classList.toggle('clamp'); });
+  renderVolumes(); renderMarks();
+  window.addEventListener('pageshow', function (e) { if (e.persisted) renderMarks(); });
+})();
+</script>
+</body>
+</html>
