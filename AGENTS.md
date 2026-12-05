@@ -22,7 +22,10 @@ giải nén bằng `DecompressionStream`. Chỉ mục được `render` sinh l�
 
 Cài đặt (nút Aa): cỡ chữ, phông (Cambria / Constantia / Palatino / hệ thống / Verdana — **đừng dùng Georgia**: thiếu dấu
 tiếng Việt), giãn dòng, cách đoạn, căn lề, độ rộng cột, 6 giao diện (auto/sáng/giấy/xanh lá/tối dịu/tối), ánh sáng ấm
-(lớp phủ `#rd-warm` mix-blend multiply), giảm sáng (`#rd-dim`), đọc liền mạch, cử chỉ chạm, tự cuộn, nhắc nghỉ mắt.
+(lớp phủ `#rd-warm` mix-blend multiply), giảm sáng (`#rd-dim`), đọc liền mạch, cử chỉ chạm, tự cuộn, nhắc nghỉ mắt,
+xoay trang 90° trái/phải (đọc khi nằm nghiêng — máy tính lẫn điện thoại), toàn màn hình.
+- Xoay trang = CSS: `<html class="rd-rot rd-r90|rd-r270">` xoay, `<body>` thành khung cuộn. Mọi chỗ cuộn/đo trong reader.js
+  phải đi qua `SY() VH() VW() scrollToY() scrollByY() topOf() toLocal()` — đừng dùng thẳng `window.scrollY`/`innerHeight`/`clientX`.
 - Nội dung chương được gói vào `<section class="rd-ch" data-ch=N>`; đọc liền mạch nối thêm section, `history.replaceState`
   đổi URL theo chương đang đọc. Đánh dấu lưu theo chỉ số `<p>` trong section (`:scope > p`) — đổi cách tách đoạn của
   một truyện (convert lại) có thể làm lệch đánh dấu cũ của truyện đó.
@@ -90,7 +93,7 @@ Chỉ giữ thẻ inline `b strong i em u sup sub br small`; mọi class/style g
 
 ### localStorage (dùng chung origin file://)
 
-- `ccn-reader` — cài đặt đọc chung: `fs lh w ps align font theme lightTheme darkTheme warm dim cont tap speed brk`.
+- `ccn-reader` — cài đặt đọc chung: `fs lh w ps align font theme lightTheme darkTheme warm dim cont tap speed brk rot`.
   Tên cũ, giữ nguyên để không mất cài đặt. Trang thư viện cũng đọc khoá này (theme + lớp lọc ấm/giảm sáng).
 - `<id>-reader-last` — `{ch, title, r (tỉ lệ cuộn trong chương), t}`; thư viện dùng để hiện tiến độ và "Đọc gần đây".
 - `<id>-marks` — `[{id, ch, p (chỉ số đoạn), q (trích), note, title, t}]` đánh dấu + ghi chú; hiện ở mục lục truyện.
@@ -159,4 +162,4 @@ thư mục `data/<số quyển>/` (thư mục phải khớp thứ tự `vols`), 
   `/truyen/…`, `/api/ping|search` (kiểm tra sau `normpath`). POST chỉ nhận từ 127.0.0.1 và Origin = chính server; `dir` trong API luôn được đối chiếu với danh sách truyện
   (không nhận đường dẫn tự do). `/api/search` giữ văn bản 1 truyện gần nhất trong bộ nhớ (lần đầu ~1–4 giây). File upload lưu vào `_goc\` (huỷ thì xoá; tải lại file y hệt file đã có thì dùng lại). Xoá truyện = chuyển thư mục, không xoá hẳn.
 - Phím tắt: thư viện `/` tìm, `D` sáng/tối, `N` thêm truyện · mục lục `/` tìm, `L` về thư viện · chương `←/→` đổi chương,
-  `Space`/`Shift+Space` lật trang, `A` tự cuộn (`↑/↓` tốc độ), `B` đánh dấu đoạn đang đọc, `M` mục lục, `+/-` cỡ chữ, `D` sáng/tối, `Esc` đóng.
+  `Space`/`Shift+Space` lật trang, `A` tự cuộn (`↑/↓` tốc độ), `B` đánh dấu đoạn đang đọc, `R` xoay trang (phải → trái → thường), `M` mục lục, `+/-` cỡ chữ, `D` sáng/tối, `Esc` đóng.

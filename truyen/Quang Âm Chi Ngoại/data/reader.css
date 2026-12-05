@@ -244,6 +244,37 @@ mark.rd-hit { background: color-mix(in srgb, var(--accent) 30%, transparent); co
     border-radius: 18px 18px 0 0; border-bottom: 0;
   }
 }
+/* Điện thoại nằm ngang: thanh thấp hơn, lề hẹp, bảng cài đặt nằm bên phải và cuộn được */
+@media (orientation: landscape) and (max-height: 520px) {
+  body { padding: 50px max(28px, env(safe-area-inset-right)) 28px max(28px, env(safe-area-inset-left)) !important; }
+  .rd-bar { height: 42px; padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); }
+  .rd-btn { height: 32px; }
+  .rd-hide-sm { display: inline-flex; }
+  .rd-panel {
+    top: 48px; bottom: 8px; left: auto; right: 8px; width: 360px; max-width: calc(100vw - 16px); max-height: none;
+    border-radius: 14px; border-bottom: 1px solid var(--line);
+  }
+  .rd-toast { bottom: 24px; }
+}
+
+/* Xoay trang 90° (cài đặt "Xoay trang"): <html> xoay, <body> thành khung cuộn; phần tử fixed bám theo <html> đã xoay */
+html.rd-rot {
+  position: fixed; top: 0; left: 0; overflow: hidden; transform-origin: 0 0;
+  width: 100vh; height: 100vw; width: 100dvh; height: 100dvw;
+}
+html.rd-r90  { transform: rotate(90deg) translateY(-100%); }
+html.rd-r270 { transform: rotate(-90deg) translateX(-100%); }
+html.rd-rot body {
+  position: relative; height: 100%; max-width: none; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  margin: 0 !important; padding: 72px max(20px, calc((100% - var(--w)) / 2)) 40px !important;
+}
+html.rd-rot .rd-panel {
+  top: 52px; bottom: auto; left: auto; right: 8px; width: 360px; max-width: calc(100% - 16px); max-height: calc(100% - 60px);
+  border-radius: 14px; border-bottom: 1px solid var(--line);
+}
+html.rd-rot .rd-pop { width: min(520px, calc(100% - 24px)); }
+html.rd-rot .rd-toast { max-width: calc(100% - 24px); }
+
 @media print {
   .rd-bar, .rd-panel, .rd-nav, .rd-float, .rd-filter, .rd-pull, .rd-hint, .rd-more { display: none !important; }
 }

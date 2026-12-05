@@ -11,7 +11,7 @@
   var VOL_START = BOOK.volStart;           // chương đầu mỗi quyển (= mỗi thư mục con)
   var LAST = BOOK.last;
   var DEF = { fs: 20, lh: 1.75, theme: 'auto', font: 'serif', w: 680, ps: 1, align: 'justify',
-              warm: 0, dim: 0, cont: true, tap: true, speed: 40, brk: 30, lightTheme: 'light', darkTheme: 'dark' };
+              warm: 0, dim: 0, cont: true, tap: true, speed: 40, brk: 30, rot: 0, lightTheme: 'light', darkTheme: 'dark' };
   var DARK = { dark: 1, dim: 1 };
 
   function load() {
@@ -40,6 +40,10 @@
     root.style.setProperty('--w', S.w + 'px');
     root.style.setProperty('--ps', S.ps + 'em');
     root.style.colorScheme = DARK[t] ? 'dark' : 'light';
+    // Xoay cả trang 90° (đọc khi nằm nghiêng) — CSS xoay <html>, <body> thành khung cuộn
+    root.classList.toggle('rd-rot', S.rot === 90 || S.rot === 270);
+    root.classList.toggle('rd-r90', S.rot === 90);
+    root.classList.toggle('rd-r270', S.rot === 270);
     var w = layer('rd-warm'), d = layer('rd-dim');
     w.style.background = 'rgba(255,150,40,' + (S.warm / 100 * 0.42).toFixed(3) + ')';
     w.style.display = S.warm > 0 ? 'block' : 'none';
@@ -98,9 +102,30 @@
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function topOf(e) { return e.getBoundingClientRect().top + window.scrollY; }
-  function docH() { return document.documentElement.scrollHeight; }
-  function atBottom() { return window.scrollY + innerHeight >= docH() - 4; }
+  // Cuộn trừu tượng: bình thường cuộn window; khi xoay trang thì <body> là khung cuộn, toạ độ "dọc" là trục của trang.
+  function rot() { return root.classList.contains('rd-rot'); }
+  function SY() { return rot() ? document.body.scrollTop : window.scrollY; }
+  function VH() { return rot() ? document.body.clientHeight : innerHeight; }  // chiều cao vùng đọc (theo trục trang)
+  function VW() { return rot() ? innerHeight : innerWidth; }
+  function scrollToY(y) { if (rot()) document.body.scrollTop = y; else window.scrollTo(0, y); }
+  function scrollByY(d, smooth) {
+    var o = { top: d, behavior: smooth ? 'smooth' : 'auto' };
+    if (rot()) document.body.scrollBy(o); else window.scrollBy(o);
+  }
+  // Toạ độ màn hình (clientX/Y) → toạ độ trong trang đã xoay
+  function toLocal(x, y) {
+    if (S.rot === 90) return { x: y, y: innerWidth - x };
+    if (S.rot === 270) return { x: innerHeight - y, y: x };
+    return { x: x, y: y };
+  }
+  function topOf(e) {
+    if (!rot()) return e.getBoundingClientRect().top + window.scrollY;
+    var y = 0, b = document.body;
+    while (e && e !== b) { y += e.offsetTop; e = e.offsetParent; }
+    return y;
+  }
+  function docH() { return rot() ? document.body.scrollHeight : document.documentElement.scrollHeight; }
+  function atBottom() { return SY() + VH() >= docH() - 4; }
 
   function build() {
     var body = document.body;
@@ -154,7 +179,7 @@
     function go(n) {
       if (n < 1 || n > LAST) return;
       var o = find(n);
-      if (o) window.scrollTo(0, topOf(o.el) - 64);
+      if (o) scrollToY(topOf(o.el) - 64);
       else { if (autoOn) try { sessionStorage.setItem('rd-auto', '1'); } catch (e) {} location.href = href(n); }
     }
     function setCur(o, force) {
@@ -179,7 +204,7 @@
     function maybeLoad() {
       if (!S.cont || fallback() || loading) return;
       var L = secs[secs.length - 1];
-      if (L.n >= LAST || docH() - (window.scrollY + innerHeight) > innerHeight * 2) return;
+      if (L.n >= LAST || docH() - (SY() + VH()) > VH() * 2) return;
       loading = true; more.style.display = '';
       var n = L.n + 1;
       fetch(href(n)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
@@ -212,7 +237,7 @@
     window.addEventListener('wheel', function (e) { if (e.deltaY > 0) overscroll(Math.min(e.deltaY, 150)); }, { passive: true });
     var tY = null;
     window.addEventListener('touchmove', function (e) {
-      var y = e.touches[0].clientY;
+      var y = toLocal(e.touches[0].clientX, e.touches[0].clientY).y;
       if (tY !== null && tY - y > 0) overscroll((tY - y) * 2.5);
       tY = y;
     }, { passive: true });
@@ -296,9 +321,11 @@
         selInfo = readSel();
         if (!selInfo) return selBar.classList.remove('on');
         selBar.classList.add('on');
-        var r = selInfo.rect, w = selBar.offsetWidth, h = selBar.offsetHeight;
-        var y = r.bottom + 10; if (y + h > innerHeight - 8) y = Math.max(60, r.top - h - 10);
-        selBar.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+        var R = selInfo.rect, w = selBar.offsetWidth, h = selBar.offsetHeight;
+        var a = toLocal(R.left, R.top), c = toLocal(R.right, R.bottom);
+        var r = { left: Math.min(a.x, c.x), right: Math.max(a.x, c.x), top: Math.min(a.y, c.y), bottom: Math.max(a.y, c.y) };
+        var y = r.bottom + 10; if (y + h > VH() - 8) y = Math.max(60, r.top - h - 10);
+        selBar.style.left = Math.max(8, Math.min(VW() - w - 8, (r.left + r.right) / 2 - w / 2)) + 'px';
         selBar.style.top = y + 'px';
       }, 220);
     });
@@ -313,7 +340,7 @@
 
     function topPara() {
       var ps = paras(cur.el);
-      for (var i = 0; i < ps.length; i++) if (ps[i].getBoundingClientRect().bottom > 70) return i;
+      for (var i = 0; i < ps.length; i++) if (topOf(ps[i]) + ps[i].offsetHeight - SY() > 70) return i;
       return ps.length ? 0 : -1;
     }
     function bookmarkHere() {
@@ -336,7 +363,7 @@
     }
     function autoStart() {
       if (autoOn) return;
-      autoOn = true; autoPos = window.scrollY; autoT = 0;
+      autoOn = true; autoPos = SY(); autoT = 0;
       auto.classList.add('on'); bar.classList.add('hide'); bar.querySelector('#rd-play').classList.add('on');
       panel.classList.remove('open'); speedText(); lockWake();
       raf = requestAnimationFrame(step);
@@ -350,9 +377,9 @@
     function step(t) {
       if (!autoOn) return;
       if (autoT) {
-        if (Math.abs(window.scrollY - autoPos) > 4) autoPos = window.scrollY; // người đọc tự cuộn → theo vị trí mới
+        if (Math.abs(SY() - autoPos) > 4) autoPos = SY(); // người đọc tự cuộn → theo vị trí mới
         autoPos += S.speed * Math.min(100, t - autoT) / 1000;
-        window.scrollTo(0, autoPos);
+        scrollToY(autoPos);
         if (atBottom()) {
           if (cur.n >= LAST && !loading) { autoStop(); say('Đã hết truyện'); return; }
           if (!S.cont || fallback()) { go(cur.n + 1); return; }
@@ -398,9 +425,11 @@
       row('Chạm mép lật trang · vuốt ngang đổi chương', seg('tap', [['true', 'Bật'], ['false', 'Tắt']])) +
       row('Tự cuộn', '<div class="rd-seg"><button data-act="auto">▶ Bắt đầu tự cuộn</button></div>' +
         '<input type="range" class="rd-range" data-set="speed" min="10" max="300" step="5">', 'rd-speedv') +
+      row('Xoay trang (đọc khi nằm nghiêng) · phím R', seg('rot', [['0', 'Không xoay'], ['270', '⟲ Xoay trái'], ['90', '⟳ Xoay phải']])) +
+      row('Màn hình', '<div class="rd-seg"><button data-act="full" id="rd-full">⛶ Toàn màn hình</button></div>') +
       row('Nhắc nghỉ mắt sau', seg('brk', [['0', 'Tắt'], ['20', '20 phút'], ['30', '30 phút'], ['45', '45 phút']])) +
       '<div class="rd-keys"><b>←/→</b> đổi chương · <b>Space</b> lật trang · <b>A</b> tự cuộn (<b>↑/↓</b> tốc độ) · ' +
-      '<b>B</b> đánh dấu · <b>+/−</b> cỡ chữ · <b>D</b> sáng/tối · <b>M</b> mục lục. Bôi đen chữ để đánh dấu hoặc ghi chú.</div>';
+      '<b>B</b> đánh dấu · <b>R</b> xoay trang · <b>+/−</b> cỡ chữ · <b>D</b> sáng/tối · <b>M</b> mục lục. Bôi đen chữ để đánh dấu hoặc ghi chú.</div>';
     body.appendChild(panel);
     [auto, selBar, pop, toast].forEach(function (x) { body.appendChild(x); });
 
@@ -428,6 +457,8 @@
       var a = b.getAttribute('data-act');
       if (a === 'fs-') fontSize(-1); else if (a === 'fs+') fontSize(1); else if (a === 'fs0') fontSize(0);
       else if (a === 'auto') autoStart();
+      else if (a === 'full') fullscreen(!isFull());
+      if (b.getAttribute('data-set') === 'rot') return setRot(parseVal(b.getAttribute('data-val')));
       if (b.hasAttribute('data-set')) set(b.getAttribute('data-set'), parseVal(b.getAttribute('data-val')));
     });
     panel.addEventListener('input', function (e) {
@@ -440,8 +471,29 @@
     document.addEventListener('click', function (e) { if (!panel.contains(e.target)) panel.classList.remove('open'); });
     refresh();
 
+    // ---- Xoay trang / toàn màn hình ----
+    // Xoay bằng CSS (chạy cả máy tính, iPhone, Android); giữ nguyên đoạn đang đọc khi đổi.
+    function setRot(v) {
+      var ps = paras(cur.el), p = ps[topPara()], off = p ? topOf(p) - SY() : 0;
+      set('rot', v);
+      if (p) scrollToY(topOf(p) - Math.min(off, 70));
+      lastY = SY(); onScroll();
+    }
+    var de = document.documentElement;
+    function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    function fullscreen(on) {
+      try {
+        if (on && !isFull()) return Promise.resolve((de.requestFullscreen || de.webkitRequestFullscreen).call(de, { navigationUI: 'hide' })).catch(function () { say('Trình duyệt không hỗ trợ toàn màn hình'); });
+        if (!on && isFull()) return Promise.resolve((document.exitFullscreen || document.webkitExitFullscreen).call(document)).catch(function () {});
+      } catch (e) { say('Trình duyệt không hỗ trợ toàn màn hình'); }
+      return Promise.resolve();
+    }
+    function fullText() { panel.querySelector('#rd-full').textContent = isFull() ? '⛶ Thoát toàn màn hình' : '⛶ Toàn màn hình'; }
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) { document.addEventListener(ev, fullText); });
+    fullText();
+
     // ---- Chạm / vuốt (điện thoại) ----
-    function page(d) { window.scrollBy({ top: d * (innerHeight - 90), behavior: 'smooth' }); if (d > 0) overscroll(700); }
+    function page(d) { scrollByY(d * (VH() - Math.min(90, VH() * 0.15)), true); if (d > 0) overscroll(700); }
     var pd = null, ts = null;
     document.addEventListener('pointerdown', function (e) { pd = { x: e.clientX, y: e.clientY, type: e.pointerType }; }, true);
     document.addEventListener('click', function (e) {
@@ -452,7 +504,7 @@
       if (!pd || pd.type !== 'touch' || Math.abs(e.clientX - pd.x) > 10 || Math.abs(e.clientY - pd.y) > 10) return;
       if (pop.classList.contains('on')) return;
       if (autoOn) return autoStop();
-      var x = e.clientX, w = innerWidth;
+      var x = toLocal(e.clientX, e.clientY).x, w = VW();
       if (S.tap && x < w * 0.28) page(-1);
       else if (S.tap && x > w * 0.72) page(1);
       else bar.classList.toggle('hide');
@@ -462,7 +514,7 @@
     }, { passive: true });
     window.addEventListener('touchend', function (e) {
       if (!ts || !S.tap) return;
-      var t = e.changedTouches[0], dx = t.clientX - ts.x, dy = t.clientY - ts.y;
+      var t = e.changedTouches[0], a = toLocal(ts.x, ts.y), b = toLocal(t.clientX, t.clientY), dx = b.x - a.x, dy = b.y - a.y;
       if (Date.now() - ts.t < 600 && Math.abs(dx) > 80 && Math.abs(dy) < Math.abs(dx) * 0.5 && !String(window.getSelection()).trim())
         go(cur.n + (dx < 0 ? 1 : -1));
       ts = null;
@@ -478,6 +530,9 @@
       else if (k === ' ' || k === 'PageDown') { e.preventDefault(); page(e.shiftKey ? -1 : 1); }
       else if (k === 'PageUp') { e.preventDefault(); page(-1); }
       else if (k === 'ArrowDown' && atBottom()) overscroll(300);
+      else if (rot() && (k === 'ArrowDown' || k === 'ArrowUp')) { e.preventDefault(); scrollByY(k === 'ArrowDown' ? 60 : -60, true); }
+      else if (rot() && (k === 'Home' || k === 'End')) { e.preventDefault(); scrollToY(k === 'Home' ? 0 : docH()); }
+      else if (k === 'r' || k === 'R') setRot(S.rot === 0 ? 90 : S.rot === 90 ? 270 : 0);
       else if (k === '+' || k === '=') fontSize(1);
       else if (k === '-' || k === '_') fontSize(-1);
       else if (k === 'd' || k === 'D') { toggleTheme(); refresh(); }
@@ -488,12 +543,12 @@
     });
 
     // ---- Cuộn: chương hiện tại, tiến độ, ẩn/hiện thanh, lưu vị trí ----
-    var lastY = window.scrollY, ticking = false, saveT;
+    var lastY = SY(), ticking = false, saveT;
     function onScroll() {
-      var y = window.scrollY, o = secs[0];
-      for (var i = 0; i < secs.length; i++) if (topOf(secs[i].el) <= y + innerHeight * 0.3) o = secs[i];
+      var y = SY(), vh = VH(), o = secs[0];
+      for (var i = 0; i < secs.length; i++) if (topOf(secs[i].el) <= y + vh * 0.3) o = secs[i];
       setCur(o);
-      var top = topOf(o.el), span = o.el.offsetHeight - innerHeight * 0.6;
+      var top = topOf(o.el), span = o.el.offsetHeight - vh * 0.6;
       var r = span > 0 ? Math.max(0, Math.min(1, (y - top + 70) / span)) : 1;
       prog.style.width = (r * 100) + '%';
       if (y > lastY + 6 && y > 80 && !panel.classList.contains('open')) bar.classList.add('hide');
@@ -503,7 +558,9 @@
       saveT = setTimeout(function () { savePos(o, r); }, 300);
       maybeLoad();
     }
-    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+    function scrolled() { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }
+    window.addEventListener('scroll', scrolled, { passive: true });
+    body.addEventListener('scroll', scrolled, { passive: true }); // khi xoay trang, <body> là khung cuộn
     window.addEventListener('resize', onScroll);
 
     function savePos(o, r) { try { localStorage.setItem(LAST_KEY, JSON.stringify({ ch: o.n, title: o.title, r: r, t: Date.now() })); } catch (e) {} }
@@ -576,10 +633,10 @@
     var last = null; try { last = JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); } catch (e) {}
     requestAnimationFrame(function () {
       if (target) {
-        window.scrollTo(0, topOf(target) - innerHeight * 0.3);
+        scrollToY(topOf(target) - VH() * 0.3);
         (target.tagName === 'P' ? target : target.parentElement).classList.add('rd-flash');
       } else if (last && last.ch === ch && last.r > 0.02) {
-        window.scrollTo(0, topOf(first) - 70 + last.r * (first.offsetHeight - innerHeight * 0.6));
+        scrollToY(topOf(first) - 70 + last.r * (first.offsetHeight - VH() * 0.6));
       }
       onScroll();
       try { if (sessionStorage.getItem('rd-auto')) { sessionStorage.removeItem('rd-auto'); setTimeout(autoStart, 500); } } catch (e) {}
